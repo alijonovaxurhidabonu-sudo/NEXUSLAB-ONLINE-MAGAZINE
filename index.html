@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Cyber Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-nav {
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .premium-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .premium-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(139, 92, 246, 0.4);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+        }
+        @keyframes modalShow {
+            from { transform: scale(0.95) translateY(10px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-modal {
+            animation: modalShow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .pulse-glow {
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col selection:bg-purple-500 selection:text-white">
+
+    <!-- NAV BAR -->
+    <nav class="glass-nav sticky top-0 z-40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-500 flex items-center justify-center pulse-glow mr-3">
+                    <i class="fa-solid fa-bolt text-white text-lg"></i>
+                </div>
+                <span class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-purple-400">
+                    NEXUS<span class="text-purple-500 font-light">LAB</span>
+                </span>
+            </div>
+
+            <!-- Qidiruv paneli -->
+            <div class="flex-1 max-w-lg mx-12 hidden md:block">
+                <div class="relative group">
+                    <input type="text" id="searchInput" oninput="searchProducts()" 
+                        class="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 rounded-2xl pl-12 pr-4 py-3 focus:outline-none focus:border-purple-500 focus:bg-white/10 transition-all duration-300" 
+                        placeholder="Kelajak gadjetlarini qidiring...">
+                    <div class="absolute top-3.5 left-4 text-gray-500 group-focus-within:text-purple-400 transition-colors">
+                        <i class="fa-solid fa-magnifying-glass-chart text-lg"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boshqaruv Tugmalari -->
+            <div class="flex items-center space-x-3">
+                <!-- Chiroyli Admin Panel Tugmasi -->
+                <button onclick="toggleAdminModal()" class="flex items-center space-x-2 px-4 py-2.5 bg-purple-600/10 hover:bg-purple-600 border border-purple-500/30 hover:border-transparent text-purple-400 hover:text-white text-sm font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-purple-900/20">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span class="hidden sm:inline">Admin Panel</span>
+                </button>
+
+                <!-- Savatcha tugmasi -->
+                <button onclick="toggleCart()" class="relative group p-3 bg-white/5 hover:bg-purple-600/20 border border-white/10 hover:border-purple-500/50 rounded-2xl transition-all duration-300">
+                    <i class="fa-solid fa-bag-shopping text-xl text-gray-300 group-hover:text-purple-400 transition-colors"></i>
+                    <span id="cartCount" class="absolute -top-1.5 -right-1.5 bg-gradient-to-r from-purple-600 to-pink-500 text-white text-xs font-bold rounded-xl h-6 w-6 flex items-center justify-center scale-0 transition-transform duration-300">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MOBIL UCHUN QIDIRUV -->
+    <div class="p-4 md:hidden glass-nav">
+        <div class="relative">
+            <input type="text" id="mobileSearchInput" oninput="searchProductsMobile()" 
+                class="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-purple-500" 
+                placeholder="Qidiruv...">
+            <div class="absolute top-3 left-3.5 text-gray-500">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ASOSIY BANNER -->
+    <header class="max-w-7xl w-full mx-auto px-6 pt-12">
+        <div class="glass-card rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 bg-gradient-to-br from-purple-900/20 via-transparent to-transparent">
+            <div class="max-w-xl">
+                <span class="bg-purple-500/10 text-purple-400 text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded-lg border border-purple-500/20">Yangi Mavsum 2026</span>
+                <h2 class="text-4xl md:text-5xl font-black text-white mt-4 leading-tight">Yuqori texnologiyalar va mukammal sifat olami</h2>
+                <p class="text-gray-400 mt-4 text-base md:text-lg">Eng so'nggi rusumdagi original gadjetlar va aqlli qurilmalar faqat bizning do'konda. Sifat va kafolat tizimi kafolatlanadi.</p>
+            </div>
+            <div class="w-full md:w-1/2 max-w-[400px]">
+                <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=80" class="rounded-2xl shadow-2xl border border-white/10 pulse-glow" alt="Hero banner">
+            </div>
+        </div>
+    </header>
+
+    <!-- MAHSULOTLAR RO'YXATI -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-6 py-16">
+        <div class="mb-10">
+            <p class="text-purple-400 font-semibold tracking-wider text-sm uppercase">Eksklyuziv To'plam</p>
+            <h1 class="text-3xl font-extrabold tracking-tight mt-1 text-white">Barcha Mahsulotlar</h1>
+        </div>
+        
+        <!-- Mahsulotlar Grid -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- JS orqali keladi -->
+        </div>
+        
+        <div id="noResults" class="hidden text-center py-24 glass-card rounded-3xl">
+            <i class="fa-solid fa-chart-pie text-6xl text-purple-500/30 mb-4 animate-pulse"></i>
+            <p class="text-gray-400 text-lg">Hech narsa topilmadi.</p>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#070a12] border-t border-white/5 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-center text-center md:text-left">
+            <div>
+                <span class="text-xl font-black tracking-wider text-white">NEXUS<span class="text-purple-500">LAB</span></span>
+                <p class="text-gray-500 text-sm mt-2">Kelajak texnologiyalari va premium gadjetlar do'koni.</p>
+            </div>
+            <div class="flex justify-center space-x-6 text-gray-400">
+                <a href="#" class="hover:text-purple-400 transition-colors"><i class="fa-brands fa-instagram text-xl"></i></a>
+                <a href="#" class="hover:text-purple-400 transition-colors"><i class="fa-brands fa-telegram text-xl"></i></a>
+                <a href="#" class="hover:text-purple-400 transition-colors"><i class="fa-brands fa-youtube text-xl"></i></a>
+            </div>
+            <div class="text-gray-500 text-sm md:text-right">
+                &copy; 2026 NexusLab. Mukammallik sari ilk qadam.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================== -->
+    <!-- CHOTKI KATTA ADMIN PANEL MODAL OYNASI (YANGI EKRAN) -->
+    <!-- ========================================================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center hidden p-4 md:p-10">
+        <div onclick="toggleAdminModal()" class="absolute inset-0 bg-black/85 backdrop-blur-xl"></div>
+        
+        <div class="bg-[#0f1424] border border-purple-500/30 w-full max-w-6xl rounded-3xl overflow-hidden shadow-2xl relative z-10 animate-modal flex flex-col h-[90vh] md:h-[85vh]">
+            
+            <!-- Admin Header -->
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/5">
+                <div class="flex items-center space-x-3">
+                    <div class="h-10 w-10 rounded-xl bg-purple-600 flex items-center justify-center pulse-glow">
+                        <i class="fa-solid fa-user-gear text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-white">NexusLab Boshqaruv Tizimi</h3>
+                        <p class="text-xs text-gray-400">Mahsulotlarni va buyurtmalarni real vaqtda nazorat qiling</p>
+                    </div>
+                </div>
+                <button onclick="toggleAdminModal()" class="h-10 w-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Admin Asosiy qismi (Skrol bo'ladi) -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-8">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- 1. Yangi mahsulot qo'shish formasi -->
+                    <div class="glass-card p-6 rounded-2xl h-fit border border-purple-500/20">
+                        <h4 class="text-base font-bold text-white mb-4 flex items-center">
+                            <i class="fa-solid fa-circle-plus text-purple-400 mr-2"></i> Yangi Mahsulot Qo'shish
+                        </h4>
+                        <form id="adminAddProductForm" onsubmit="adminAddProduct(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Mahsulot Nomi</label>
+                                <input type="text" id="adminPName" required class="w-full bg-white/5 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition-colors" placeholder="Masalan: iPhone 17 Pro Max">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Narxi (so'mda)</label>
+                                <input type="number" id="adminPPrice" required class="w-full bg-white/5 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition-colors" placeholder="Masalan: 15500000">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Rasm URL manzili</label>
+                                <input type="url" id="adminPImage" required class="w-full bg-white/5 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition-colors" placeholder="Rasm linkini shu yerga qo'ying...">
+                            </div>
+                            <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3 rounded-xl text-sm transition-all shadow-md">
+                                Do'konga chiqarish
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- 2. Kelib tushgan buyurtmalar ro'yxati -->
+                    <div class="glass-card p-6 rounded-2xl lg:col-span-2 flex flex-col h-[400px] lg:h-auto">
+                        <h4 class="text-base font-bold text-white mb-4 flex items-center">
+                            <i class="fa-solid fa-bell text-yellow-400 mr-2 animate-bounce"></i> Kelib tushgan yangi buyurtmalar
+                        </h4>
+                        <div id="adminOrdersList" class="space-y-4 overflow-y-auto flex-1 pr-2">
+                            <!-- JS orqali keladi -->
+                            <div class="text-center py-12 text-gray-500 text-sm">Hozircha yangi buyurtmalar kelmadi.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Mahsulotlar ombori jadvali (O'chirish uchun) -->
+                <div class="glass-card p-6 rounded-2xl border border-white/5">
+                    <h4 class="text-base font-bold text-white mb-4 flex items-center">
+                        <i class="fa-solid fa-boxes-stacked text-purple-400 mr-2"></i> Mavjud Mahsulotlar Bazasi (O'chirish)
+                    </h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm min-w-[500px]">
+                            <thead>
+                                <tr class="border-b border-white/10 text-gray-400">
+                                    <th class="pb-3 font-semibold w-20">ID</th>
+                                    <th class="pb-3 font-semibold w-24">Rasm</th>
+                                    <th class="pb-3 font-semibold">Mahsulot Nomi</th>
+                                    <th class="pb-3 font-semibold">Sotuv Narxi</th>
+                                    <th class="pb-3 font-semibold text-right">Harakat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProductsTable" class="divide-y divide-white/5 text-gray-300">
+                                <!-- JS orqali to'ladi -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- SAVAT MODAL OYNASI -->
+    <div id="cartModal" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center hidden p-4">
+        <div onclick="toggleCart()" class="absolute inset-0 bg-black/70 backdrop-blur-md"></div>
+        <div class="bg-[#0f1424] border border-white/10 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative z-10 animate-modal flex flex-col max-h-[80vh]">
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/5">
+                <h3 class="text-xl font-bold flex items-center text-white">
+                    <i class="fa-solid fa-basket-shopping mr-3 text-purple-400"></i>Sizning savatingiz
+                </h3>
+                <button onclick="toggleCart()" class="h-10 w-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 space-y-4" id="cartItemsList">
+                <!-- JS -->
+            </div>
+
+            <div class="p-6 border-t border-white/5 bg-black/20">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-gray-400">Umumiy summa:</span>
+                    <span id="cartTotalPrice" class="text-2xl font-black text-purple-400">0 so'm</span>
+                </div>
+                <button onclick="openCheckoutModal()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-4 rounded-2xl shadow-lg transition-all duration-300">
+                    Rasmiylashtirishga o'tish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BUYURTMA BERISH FORMASI -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center hidden p-4">
+        <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/70 backdrop-blur-md"></div>
+        
+        <div class="bg-[#0f1424] border border-purple-500/30 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative z-10 animate-modal p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-white flex items-center">
+                    <i class="fa-solid fa-id-card text-purple-400 mr-3"></i> Ma'lumotlarni kiriting
+                </h3>
+                <button onclick="closeCheckoutModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Ismingiz</label>
+                    <input type="text" required id="customerName" class="w-full bg-white/5 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-3 text-white outline-none transition-colors" placeholder="Masalan: Ali">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Familiyangiz</label>
+                    <input type="text" required id="customerSurname" class="w-full bg-white/5 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-3 text-white outline-none transition-colors" placeholder="Masalan: Valiov">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Telefon raqamingiz</label>
+                    <input type="tel" required id="customerPhone" class="w-full bg-white/5 border border-white/10 focus:border-purple-500 rounded-xl px-4 py-3 text-white outline-none transition-colors" placeholder="+998 (99) 123-4567">
+                </div>
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-4 rounded-xl shadow-md hover:from-purple-500 hover:to-indigo-500 transition-all duration-300">
+                        Buyurtmani yakunlash
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MUVAFFAQIYATLI YAKUNLASH KARTASI -->
+    <div id="successModal" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center hidden p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+        <div class="bg-[#0f1424] border border-green-500/30 w-full max-w-sm rounded-3xl p-8 text-center relative z-10 animate-modal">
+            <div class="w-16 h-16 bg-green-500/10 border border-green-500/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-circle-check text-green-400 text-3xl"></i>
+            </div>
+            <h3 class="text-2xl font-black text-white mb-2">Buyurtma qabul qilindi!</h3>
+            <p id="successMessage" class="text-gray-400 text-sm mb-6"></p>
+            <button onclick="closeSuccessModal()" class="bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-2.5 rounded-xl transition-colors w-full">
+                Okey
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT CORNER -->
+    <script>
+        // Boshlang'ich mahsulotlar ro'yxati
+        let products = [
+            { id: 1, name: "telefon", price: 42500000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjchoQMdDy658yHJZxAvaSdi9n3yR417RoEx-5FJuHzw&s=10" },
+            { id: 2, name: "naushnik simsiz", price: 1100000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmTqBQOtv-_vMIjAc3-Oh6Vv7VVfGES9yXF4tEbfSn_g&s=10" },
+            { id: 3, name: "Smartwatch", price: 6400000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHaSf7iZeDCttvln4BabBEZgDln2e_8OneQk7VQpCCag&s=10" },
+            { id: 4, name: "klaviatura", price: 550000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIas3SBmgw1qw4_sWRYrmGqLEv0VPpeu0GTADAnk_XFA&s=10" },
+            { id: 5, name: "mishka simsiz", price: 980000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaDGkiyJkiaHN9W4rj5xEruQ2wyRzjVUZys8OaVjsFaw&s=10" },
+            { id: 6, name: " Noutbuk ", price: 37000000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwaAyt9z0birrYFwa-avMkIlxNW8mMHz8n-RanxJHGdQ&s=10" },
+            { id: 7, name: "VR achki", price: 7600000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6jxrUsr4bYqMAAAlaarCMOaiiMzRmBfyZNQRCO4YN9A&s=10" },
+            { id: 8, name: "Cyber ", price: 850000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2kvmwPJmajm6OagTDNgmIUgAT6rTKrY9LcaGpnQ06pw&s=10" },
+            { id: 9, name: "Quantum Speaker Aura", price: 3800000, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWehbaOIBU1eA8a1vx9pXos8Sv8f7ACKTe7sGozi0yeg&s=10" }
+        ];
+
+        let cart = [];
+        let orders = [];
+
+        // Vitrinani chizish va admin jadvalini yangilash
+        function displayProducts(arr) {
+            const grid = document.getElementById('productsGrid');
+            const noResults = document.getElementById('noResults');
+            grid.innerHTML = '';
+
+            if (arr.length === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+                arr.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = "premium-card glass-card rounded-3xl p-5 flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div>
+                            <div class="h-56 w-full rounded-2xl overflow-hidden mb-5 bg-gray-900 relative">
+                                <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2 line-clamp-1">${p.name}</h3>
+                            <p class="text-purple-400 font-extrabold text-lg mb-6">${p.price.toLocaleString('uz-UZ')} so'm</p>
+                        </div>
+                        <button onclick="addToCart(${p.id})" class="w-full bg-white/5 hover:bg-purple-600 border border-white/10 hover:border-transparent text-white font-semibold py-3 px-4 rounded-xl transition-all duration-300 flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-plus mr-2 text-purple-400"></i>
+                            <span>Savatga qo'shish</span>
+                        </button>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+            updateAdminProductsTable();
+        }
+
+        // Qidiruv funksiyalari
+        function searchProducts() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            displayProducts(products.filter(p => p.name.toLowerCase().includes(q)));
+        }
+
+        function searchProductsMobile() {
+            const q = document.getElementById('mobileSearchInput').value.toLowerCase();
+            displayProducts(products.filter(p => p.name.toLowerCase().includes(q)));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            displayProducts(products);
+        });
+
+        // Modallar boshqaruvi
+        function toggleCart() {
+            document.getElementById('cartModal').classList.toggle('hidden');
+        }
+
+        function toggleAdminModal() {
+            document.getElementById('adminModal').classList.toggle('hidden');
+        }
+
+        // Savat ishlash logikasi
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            const inCart = cart.find(c => c.id === id);
+
+            if (inCart) {
+                inCart.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+            updateCart();
+        }
+
+        function changeQty(id, delta) {
+            const inCart = cart.find(c => c.id === id);
+            inCart.quantity += delta;
+            if (inCart.quantity <= 0) {
+                cart = cart.filter(c => c.id !== id);
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const list = document.getElementById('cartItemsList');
+            const count = document.getElementById('cartCount');
+            const total = document.getElementById('cartTotalPrice');
+            
+            list.innerHTML = '';
+            let totalItems = 0, totalPrice = 0;
+
+            cart.forEach(c => {
+                totalItems += c.quantity;
+                totalPrice += c.price * c.quantity;
+
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between bg-white/5 p-4 rounded-2xl border border-white/5";
+                row.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <img src="${c.image}" class="w-16 h-16 object-cover rounded-xl">
+                        <div class="max-w-[150px]">
+                            <h4 class="font-bold text-white text-sm truncate">${c.name}</h4>
+                            <p class="text-xs text-purple-400 mt-1">${(c.price * c.quantity).toLocaleString('uz-UZ')} so'm</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
+                        <button onclick="changeQty(${c.id}, -1)" class="text-gray-400 hover:text-white"><i class="fa-solid fa-minus text-xs"></i></button>
+                        <span class="text-sm font-bold text-white px-1">${c.quantity}</span>
+                        <button onclick="changeQty(${c.id}, 1)" class="text-gray-400 hover:text-white"><i class="fa-solid fa-plus text-xs"></i></button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            count.innerText = totalItems;
+            count.style.transform = totalItems > 0 ? 'scale(1)' : 'scale(0)';
+            if(totalItems === 0) {
+                list.innerHTML = `<div class="text-center py-12 text-gray-500"><i class="fa-solid fa-folder-open text-4xl mb-2"></i><p>Savat bo'sh</p></div>`;
+            }
+
+            total.innerText = totalPrice.toLocaleString('uz-UZ') + " so'm";
+        }
+
+        function openCheckoutModal() {
+            if(cart.length === 0) return alert("Savat bo'sh!");
+            toggleCart();
+            document.getElementById('checkoutModal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+        }
+
+        // Buyurtmani qabul qilish va Admin panelga otish logikasi
+        function submitOrder(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('customerName').value;
+            const surname = document.getElementById('customerSurname').value;
+            const phone = document.getElementById('customerPhone').value;
+            
+            let totalOrderPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const newOrder = {
+                id: Date.now(),
+                customer: `${name} ${surname}`,
+                phone: phone,
+                items: [...cart],
+                totalPrice: totalOrderPrice,
+                date: new Date().toLocaleTimeString('uz-UZ', {hour: '2-digit', minute:'2-digit'})
+            };
+
+            orders.unshift(newOrder); // Yangi buyurtmani tepaga qo'shish
+            updateAdminOrders();
+
+            closeCheckoutModal();
+            
+            document.getElementById('successMessage').innerText = `Hurmatli ${name} ${surname}, buyurtmangiz muvaffaqiyatli qabul qilindi. Admin panelda buyurtmangiz ko'rindi!`;
+            document.getElementById('successModal').classList.remove('hidden');
+            
+            cart = [];
+            updateCart();
+            document.getElementById('orderForm').reset();
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.add('hidden');
+        }
+
+        /* --- ADMIN PANEL LOGIKASI --- */
+
+        // Mahsulot qo'shish
+        function adminAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('adminPName').value;
+            const price = parseFloat(document.getElementById('adminPPrice').value);
+            const image = document.getElementById('adminPImage').value;
+
+            const newProduct = {
+                id: products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1,
+                name: name,
+                price: price,
+                image: image
+            };
+
+            products.push(newProduct);
+            displayProducts(products); // Vitrinani va jadvalni yangilash
+            document.getElementById('adminAddProductForm').reset();
+            alert("Yangi mahsulot do'konga qo'shildi!");
+        }
+
+        // Mahsulotni o'chirish
+        function adminDeleteProduct(id) {
+            if(confirm("Haqiqatan ham ushbu mahsulotni o'chirmoqchimisiz?")) {
+                products = products.filter(p => p.id !== id);
+                displayProducts(products);
+            }
+        }
+
+        // Admin mahsulotlar jadvali
+        function updateAdminProductsTable() {
+            const tbody = document.getElementById('adminProductsTable');
+            tbody.innerHTML = '';
+
+            products.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-white/5 hover:bg-white/5 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3 font-mono text-purple-400">#${p.id}</td>
+                    <td class="py-3">
+                        <img src="${p.image}" class="w-10 h-10 object-cover rounded-lg border border-white/10" alt="">
+                    </td>
+                    <td class="py-3 font-semibold text-white">${p.name}</td>
+                    <td class="py-3 text-gray-400">${p.price.toLocaleString('uz-UZ')} so'm</td>
+                    <td class="py-3 text-right">
+                        <button onclick="adminDeleteProduct(${p.id})" class="text-red-400 hover:text-red-500 bg-red-500/10 hover:bg-red-500/20 px-3 py-1.5 rounded-lg text-xs transition-colors">
+                            <i class="fa-solid fa-trash"></i> O'chirish
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Admin buyurtmalar ro'yxati
+        function updateAdminOrders() {
+            const list = document.getElementById('adminOrdersList');
+            list.innerHTML = '';
+
+            if(orders.length === 0) {
+                list.innerHTML = `<div class="text-center py-12 text-gray-500 text-sm">Hozircha yangi buyurtmalar kelmadi.</div>`;
+                return;
+            }
+
+            orders.forEach(o => {
+                let itemsHtml = o.items.map(i => `<span class="text-xs bg-white/5 border border-white/5 px-2 py-1 rounded text-gray-300 font-medium">${i.name} (${i.quantity} ta)</span>`).join(' ');
+                
+                const card = document.createElement('div');
+                card.className = "p-4 bg-white/5 border border-white/10 rounded-xl space-y-2";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">${o.customer}</h4>
+                            <p class="text-xs text-purple-400 font-mono mt-0.5"><i class="fa-solid fa-phone text-[10px]"></i> ${o.phone}</p>
+                        </div>
+                        <span class="text-xs text-gray-500 font-mono">${o.date}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 py-1">
+                        ${itemsHtml}
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-white/5">
+                        <span class="text-xs text-gray-400">Jami summa:</span>
+                        <span class="text-sm font-black text-green-400">${o.totalPrice.toLocaleString('uz-UZ')} so'm</span>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+    </script>
+
+</body>
+</html>
